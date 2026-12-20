@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:16
+    environment: {POSTGRES_USER: nestmate, POSTGRES_PASSWORD: nestmate, POSTGRES_DB: nestmate}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U nestmate"], interval: 5s, retries: 10}
+  api:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg2://nestmate:nestmate@db:5432/nestmate
+    depends_on: {db: {condition: service_healthy}}
+    ports: ["8000:8000"]
+    volumes: [media:/app/storage]
+volumes: {pgdata: {}, media: {}}
