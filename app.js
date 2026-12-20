@@ -1,3 +1,4 @@
+const API_BASE = "https://nestmate-backend.onrender.com";
 const $=s=>document.querySelector(s);
 const star=(n,a,b)=>Array.from({length:n*2},(_,i)=>{const r=i%2?a:b,t=Math.PI*i/n;return(50+r*Math.cos(t)).toFixed(1)+','+(50+r*Math.sin(t)).toFixed(1)}).join(' ');
 const burst=(c,t,k='')=>`<svg viewBox="0 0 100 100" class="${k}" aria-hidden="true"><polygon points="${star(14,38,50)}" fill="${c}"/><text x="50" y="57" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="800" font-size="22" fill="#15103a">${t}</text></svg>`;
