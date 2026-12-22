@@ -41,7 +41,7 @@ async function load(){
   render();
 }
 const actions = {
-    async otp(){L.id=val('ident'); const d=await api('/auth/request-otp','POST',{identifier:L.id}); S.step=1; setTimeout(()=>{const c=document.getElementById('code'); if(c&&d.debug_otp) c.value=d.debug_otp})},
+  async otp(){L.id=val('ident'); const d=await api('/auth/request-otp','POST',{identifier:L.id}); S.step=1; setTimeout(()=>{const c=document.getElementById('code'); if(c&&d.debug_otp) c.value=d.debug_otp})},
   async verify(){const d=await api('/auth/verify-otp','POST',{identifier:L.id, code:val('code'), ...(val('fname')?{full_name:val('fname')}:{})}); tokens(d.tokens); L.me=d.user; S.step=d.user.has_profile?3:2},
   async profile(){await api('/profiles/me','PUT',{age:+val('age'), city:val('city'), area:val('area')||null, gender:val('gender'), room_status:val('room'), sleep_schedule:val('sleep'), cleanliness:val('clean'), smoking:val('smoke'), food_habit:val('food')}); S.step=3},
   async like(){await swipe('like')}, async skip(){await swipe('skip')},
