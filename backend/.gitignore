@@ -4,11 +4,3 @@ __pycache__/
 .pytest_cache/
 storage/
 .venv/
-
-.venv/
-__pycache__/
-.env
-*.db
-storage/
-.venv/
-__pycache__/

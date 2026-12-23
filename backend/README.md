@@ -15,31 +15,18 @@ FastAPI + SQLAlchemy backend for **Nestmate**: swipe-style flatmate matching wit
 | Premium | Unlimited swipes, who-liked-me, profile boost, high-protein plans, festival/fasting menus |
 | Platform | Notifications (in-app + FCM push), Razorpay or manual (cash/UPI) payments, background scheduler |
 
-## Run it (Windows PowerShell)
+## Run it
 ```bash
-cd backend
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
+cd nestmate-backend
+python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env                                    # then edit .env
+uvicorn app.main:app --reload --port 8000
 ```
 * API docs: http://localhost:8000/docs  •  health: http://localhost:8000/health
 * Tables are created automatically on startup (SQLite by default: `nestmate.db`).
 * For local development set `EXPOSE_OTP_IN_RESPONSE=true` so `/auth/request-otp` returns `debug_otp` (OTPs are also logged with `OTP_DELIVERY=console`). Never enable this in production.
 * To make yourself admin, put your email in `ADMIN_EMAILS` and log in with that email.
-
-## Hackathon demo seed
-
-From the `backend` directory, run `.\.venv\Scripts\python.exe seed_demo.py` to add or refresh the stable demo fixtures in the configured database. The script reuses deterministic demo email addresses and listing names, leaves unrelated records alone, and reports the resulting counts. It seeds 25 student profiles, 15 message-filled conversations, 20 rooms, 15 tiffin providers with plans/weekly menus/ratings, and 20 flats with memberships and agreements.
-
-To try the seeded account locally, start the API with OTP exposure enabled in the current PowerShell session:
-
-```powershell
-$env:EXPOSE_OTP_IN_RESPONSE = "true"
-$env:OTP_DELIVERY = "console"
-$env:SCHEDULER_ENABLED = "false"
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
-```
-
-Sign in from the frontend with the demo phone `+919900000001` and use the `debug_otp` returned by `/api/v1/auth/request-otp`. Keep OTP exposure disabled and use a real OTP delivery provider only when appropriate for production.
 
 ### PostgreSQL / Docker
 ```bash
