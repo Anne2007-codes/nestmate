@@ -15,7 +15,7 @@ from app.core.database import SessionLocal, init_db
 from app.core.exceptions import register_exception_handlers
 from app.core.logging_config import setup_logging
 from app.routers import admin, auth, discovery, flats, listings, matches, payments, premium, profiles, providers, tiffin, trust, verification
-from app.services import scheduler, storage_service
+from app.services import demo_service, scheduler, storage_service
 
 setup_logging()
 logger = logging.getLogger("nestmate")
@@ -24,6 +24,8 @@ logger = logging.getLogger("nestmate")
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
+    # Runs in the background so the server starts accepting requests straight away.
+    seeding = asyncio.create_task(asyncio.to_thread(demo_service.seed_if_possible)) if settings.DEMO_MODE else None
     task = asyncio.create_task(scheduler.scheduler_loop()) if settings.SCHEDULER_ENABLED else None
     logger.info("%s v%s started (%s)", settings.APP_NAME, settings.APP_VERSION, settings.ENVIRONMENT)
     yield

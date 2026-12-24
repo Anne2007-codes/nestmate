@@ -27,16 +27,25 @@ signup = () => `<div class="card w" style="max-width:460px;margin:40px auto">${[
   `<h2>Your profile</h2>${field('age','Age','number')}${field('city','City')}${field('area','Area')}${sel('gender','Gender',['female','male','non_binary','other'])}${sel('room','Room',['needs_room','has_room'])}${sel('sleep','Sleep',['early_bird','night_owl','flexible'])}${sel('clean','Cleanliness',['very_clean','average','relaxed'])}${sel('smoke','Smoking',['never','outside_only','regularly'])}${sel('food','Food',['veg','non_veg','egg','jain'])}<p><button class="btn gr" data-l="profile">Start matching</button></p>`
 ][S.step]}</div>`;
 
-V.home = () => `<div class="card c12"><h2>Hello, ${esc(L.me?.full_name||'there')}</h2><p>Find your flatmate.</p><button class="btn" data-a="tab" data-v="discover">Start swiping</button> <button class="btn w" data-l="logout">Log out</button></div>`;
-V.discover = () => {const p=L.cards[0]; return p ? `<div class="card w c12"><h2>${esc(p.full_name)}, ${esc(p.age)}</h2><p>${esc(p.area||p.city)} · ${esc(p.occupation)}</p><p>${esc(p.bio)}</p>${p.compatibility?.score!=null?`<p><b>${p.compatibility.score}% match</b></p>`:''}<div class="act"><button class="round" data-l="skip" aria-label="Skip">✕</button><button class="round co" data-l="like" aria-label="Like">♥</button></div></div>` : `<div class="card c12"><h2>No one new right now</h2></div>`};
+const title = r => esc(r.title.replace(/^Demo room \d+: /,''));
+const tags = p => [['sleep_schedule','Sleep'],['cleanliness','Clean'],['smoking','Smokes'],['food_habit','Food']].filter(([k])=>p.tags?.[k]).map(([k,l])=>`<span class="chip">${l}: ${esc(p.tags[k].replace(/_/g,' '))}</span>`).join('');
+const navBtn = (tab,label,cls='') => `<button class="btn sm ${cls}" data-a="tab" data-v="${tab}">${label}</button>`;
+const roomCard = (r,w) => `<div class="card w ${w}" style="padding:0"><div style="height:120px">${room(['#ffb347','#ff8fa3','#5fd3a6','#8ec5ff'][r.id%4])}</div><div style="padding:14px 16px"><b>${title(r)}</b><p>${esc(r.area||r.city)} · ${inr(r.rent_per_person)}/mo</p>${r.tiffin_included?'<span class="tag">Tiffin included</span>':''}</div></div>`;
+V.home = () => {const p=L.cards[0]; return `<div class="card c12"><h2>Hello, ${esc(L.me?.full_name||'there')}</h2><p>Find your flatmate, then share your tiffin.</p><div class="row">${navBtn('discover','Start swiping')}<button class="btn sm w" data-l="logout">Log out</button></div></div>
+${p?`<div class="card w c4" style="padding:0"><div style="height:220px">${person(p.user_id%8)}</div><div style="padding:14px 16px"><h3>${esc(p.full_name)}, ${esc(p.age)}</h3><p>${p.compatibility?.score??'–'}% match · ${esc(p.area||p.city)}</p>${navBtn('discover','View','k')}</div></div>`:''}
+<div class="card c4"><h3>Your matches</h3>${L.matches.slice(0,3).map(m=>`<div class="day"><b>${esc(m.other_user.full_name)}</b><span>${m.compatibility_score??'–'}%</span></div>`).join('')||'<p>No matches yet.</p>'}${navBtn('chats','Open chats')}</div>
+<div class="card d c4"><h3>Tiffin for your flat</h3><p>Choose your diet, skip meals and pay only your share.</p>${navBtn('tiffin','Manage plan')}<h3 style="margin-top:16px">Rent and rules</h3><p>Split rent and draft a roommate agreement.</p>${navBtn('flat','Open flat')}</div>
+${L.rooms.slice(0,3).map(r=>roomCard(r,'c4')).join('')}`};
+V.discover = () => {const p=L.cards[0]; return p ? `<div class="card w c4" style="padding:0"><div style="height:320px">${person(p.user_id%8)}</div></div><div class="card w c8"><h2>${esc(p.full_name)}, ${esc(p.age)}</h2><p>${esc(p.area||p.city)} · ${esc(p.occupation)}</p><p>${esc(p.bio)}</p><div>${tags(p)}</div>${p.compatibility?.score!=null?`<p><b>${p.compatibility.score}% match</b></p>`:''}<div class="act"><button class="round" data-l="skip" aria-label="Skip">✕</button><button class="round co" data-l="like" aria-label="Like">♥</button></div></div>` : `<div class="card c12"><h2>No one new right now</h2></div>`};
 const bubbles = () => L.msgs.map(m=>`<div class="b ${m.sender_id===L.me?.id?'me':''}">${esc(m.body)}</div>`).join('');
 V.chats = () => !L.matches.length ? `<div class="card c12"><h2>No matches yet</h2></div>` : `<div class="card c4">${L.matches.map(m=>`<button class="chip ${m.id===L.mid?'on':''}" data-l="open" data-v="${m.id}">${esc(m.other_user.full_name)}</button>`).join('')}</div><div class="card w c8"><div class="msgs" id="msgs">${bubbles()}</div><div class="row" style="flex-wrap:nowrap"><input type="text" id="msg" style="background:#efeaff" aria-label="Message"><button class="btn gr sm" data-l="send">Send</button><button class="btn sm k" data-l="consent">Share number</button></div></div>`;
-V.rooms = () => L.rooms.map(r=>`<div class="card w c4"><b>${esc(r.title)}</b><p>${esc(r.area||r.city)} · ₹${r.rent_per_person}/mo</p>${r.tiffin_included?'<span class="tag">Tiffin included</span>':''}</div>`).join('') || '<div class="card c12">No rooms listed yet.</div>';
+V.rooms = () => L.rooms.map(r=>roomCard(r,'c4')).join('') || '<div class="card c12">No rooms listed yet.</div>';
 
 async function load(){
   L.me = L.me || await api('/users/me');
-  if(S.tab==='discover') L.cards = (await api('/discovery')).items;
-  if(S.tab==='rooms') L.rooms = (await api('/listings')).items;
+  if(S.tab==='home'||S.tab==='discover') L.cards = (await api('/discovery')).items;
+  if(S.tab==='home') L.matches = await api('/matches');
+  if(S.tab==='home'||S.tab==='rooms') L.rooms = (await api('/listings')).items;
   if(S.tab==='chats'){L.matches = await api('/matches'); L.mid = L.mid || L.matches[0]?.id; if(L.mid) L.msgs = await api(`/matches/${L.mid}/messages`)}
   render();
 }

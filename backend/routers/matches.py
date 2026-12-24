@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, Query, WebSocket, WebSocketDisconnect
 from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.database import SessionLocal, get_db
 from app.core.deps import get_current_user, user_from_token
 from app.core.exceptions import AppError
@@ -14,7 +15,7 @@ from app.schemas.common import Message
 from app.schemas.social import (
     ContactInfo, MatchOut, MeetupIn, MeetupOut, MeetupRespond, MessageIn, MessageOut, PhoneConsentIn,
 )
-from app.services import match_service
+from app.services import demo_service, match_service
 from app.services.realtime import manager
 
 logger = logging.getLogger("nestmate.chat")
@@ -23,6 +24,8 @@ router = APIRouter(tags=["Matches & chat"])
 
 @router.get("/matches", response_model=List[MatchOut])
 def my_matches(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    if settings.DEMO_MODE:
+        demo_service.populate_for(db, user)
     return match_service.list_matches(db, user)
 
 
@@ -46,6 +49,8 @@ def messages(match_id: int, before_id: Optional[int] = None, limit: int = Query(
 async def send_message(match_id: int, body: MessageIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     message, recipient = await run_in_threadpool(match_service.send_message, db, match_id, user, body.body)
     payload = match_service.message_out(message)
+    if settings.DEMO_MODE:
+        await run_in_threadpool(demo_service.auto_reply, db, match_id, recipient)
     await manager.send_to_user(recipient, {"event": "message", "data": jsonable(payload)})
     return payload
 

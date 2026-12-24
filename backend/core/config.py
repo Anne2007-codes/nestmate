@@ -18,6 +18,7 @@ class Settings(BaseSettings):
     API_PREFIX: str = "/api/v1"
     LOG_LEVEL: str = "INFO"
     TIMEZONE: str = "Asia/Kolkata"
+    DEMO_MODE: bool = True  # sample data for visitors; set DEMO_MODE=false for real launch
 
     DATABASE_URL: str = "sqlite:///./nestmate.db"
 

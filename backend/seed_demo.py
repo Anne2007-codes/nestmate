@@ -303,7 +303,7 @@ def seed(n_students: int = 25, n_rooms: int = 20, n_providers: int = 15,
             area = LOCALITIES[i % L]
             has_room = (i < 12) if i < len(STUDENTS) else (i % 3 == 0)
             values = {
-                "bio": bio, "age": 18 + i % 8, "gender": ("female", "male", "female", "male", "non_binary")[i % 5],
+                "bio": f"{bio} (Sample profile)", "age": 18 + i % 8, "gender": ("female", "male", "female", "male", "non_binary")[i % 5],
                 "gender_preference": "any", "city": CITY, "area": area,
                 "occupation": f"{['Computer Science', 'Design', 'Commerce', 'Engineering', 'Biology'][i % 5]} student",
                 "room_status": "has_room" if has_room else "needs_room",

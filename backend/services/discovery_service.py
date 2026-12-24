@@ -2,7 +2,7 @@
 from datetime import datetime, timezone
 from typing import Optional
 
-from sqlalchemy import func
+from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -49,8 +49,11 @@ def discover(db: Session, user: User, *, mode: Optional[str], area: Optional[str
     swiped = {t for (t,) in db.query(Swipe.target_id).filter(Swipe.swiper_id == user.id).all()}
     excluded |= swiped
 
+    in_city = func.lower(Profile.city) == (city or me.city).lower()
+    if settings.DEMO_MODE:  # sample profiles are visible from any city
+        in_city = or_(in_city, User.email.like("%@demo.nestmate.test"))
     query = (db.query(Profile, User).join(User, User.id == Profile.user_id)
-             .filter(Profile.is_discoverable.is_(True), User.is_active.is_(True), func.lower(Profile.city) == (city or me.city).lower()))
+             .filter(Profile.is_discoverable.is_(True), User.is_active.is_(True), in_city))
     if excluded:
         query = query.filter(~Profile.user_id.in_(excluded))
     if mode:
